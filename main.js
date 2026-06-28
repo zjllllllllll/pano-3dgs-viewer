@@ -10,14 +10,11 @@ import * as THREE from 'three';
 import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
 
 // ========================= 可调参数 =========================
-// 大模型托管在 HuggingFace（resolve 直链带 CORS，可跨域加载）。
-// 部署后（非 localhost）走 HF 直链；本地开发用 assets/models 下的本地文件。
-// ⚠️ 上传到 HF 后，把 __HF_USER__ 换成你的 HF 用户名（上传脚本会打印最终 URL）。
-const HF_BASE = 'https://huggingface.co/zjllllllllll/pano-3dgs-viewer-models/resolve/main';
-const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+// 模型已转成压缩的 .ksplat（SH 等级 0 + 16bit 量化）：before 172MB→17MB、after 59MB→21MB，
+// 体积小到可随站点一起部署在 Vercel 同源 —— 不依赖外部托管、无跨域、加载快。
 const MODELS = {
-    before: IS_LOCAL ? 'assets/models/before.ply' : `${HF_BASE}/before.ply`,
-    after:  IS_LOCAL ? 'assets/models/after.ply'  : `${HF_BASE}/after.ply`,
+    before: 'assets/models/before.ksplat',
+    after:  'assets/models/after.ksplat',
 };
 const DEFAULT_MODEL = 'after';
 
