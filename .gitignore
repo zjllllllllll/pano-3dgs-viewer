@@ -1,0 +1,10 @@
+# 大模型不进仓库（托管在 HuggingFace）
+*.ply
+
+# Vercel
+.vercel
+
+# 依赖 / 系统
+node_modules/
+.DS_Store
+Thumbs.db

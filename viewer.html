@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3DGS 交互漫游</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- three 是 GaussianSplats3D 的外部依赖：两边必须解析到同一个 three 实例，
+         否则传进 Viewer 的 camera 在库内部 instanceof 判断会失败。 -->
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "@mkkellogg/gaussian-splats-3d": "https://cdn.jsdelivr.net/npm/@mkkellogg/gaussian-splats-3d@0.4.7/build/gaussian-splats-3d.module.js"
+      }
+    }
+    </script>
+</head>
+<body>
+
+    <!-- 渲染画布容器（GaussianSplats3D 的 canvas 挂在这里） -->
+    <div id="canvas-container"></div>
+
+    <!-- 顶部模型切换 -->
+    <div id="model-switch">
+        <button data-model="before">补图前 baseline <kbd>Q</kbd></button>
+        <button data-model="after">补图后 本方案 <kbd>E</kbd></button>
+    </div>
+
+    <!-- 操作提示浮层（开始拖动后隐藏） -->
+    <div id="overlay">
+        <div class="overlay__box">
+            <p class="overlay__title">点击进入漫游</p>
+            <p class="overlay__keys"><b>鼠标</b> 看向 ·&nbsp; <b>W A S D</b> 移动 ·&nbsp; <b>Q / E</b> 切换补图前 / 后 ·&nbsp; <b>Esc</b> 返回</p>
+        </div>
+    </div>
+
+    <!-- 加载 / 状态提示 -->
+    <div id="status" hidden>加载中…</div>
+
+    <!-- 实时帧率 -->
+    <div id="fps">FPS --</div>
+
+    <!-- 返回落地页 -->
+    <a id="back" href="index.html">← 返回 <kbd>Esc</kbd></a>
+
+    <!-- 主脚本 -->
+    <script type="module" src="main.js"></script>
+
+</body>
+</html>

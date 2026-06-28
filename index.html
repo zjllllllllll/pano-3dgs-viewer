@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>室内 3DGS 重建</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+<!-- ── Hero ─────────────────────────────────────────────────────────────── -->
+<header class="hero" style="--hero-bg:url('assets/images/pano_input.jpg')">
+  <div class="hero__inner reveal">
+    <p class="eyebrow">Panoramic Indoor 3D Gaussian Splatting</p>
+    <h1 class="hero__title">单张全景图 →<br>室内 3DGS 重建</h1>
+    <p class="hero__sub">创新点 · <span class="accent">多视角深度约束</span> · <span class="accent">迭代渲染修复扩图</span></p>
+    <a class="scroll-hint" href="#problem" aria-label="向下滚动">↓</a>
+  </div>
+</header>
+
+<!-- ── 1. 问题 ──────────────────────────────────────────────────────────── -->
+<section id="problem" class="section">
+  <div class="container">
+    <p class="eyebrow reveal">01 / 问题</p>
+    <h2 class="section__title reveal">单视点输入时，被遮挡的位置无法还原</h2>
+    <div class="problem-flow reveal">
+      <figure class="card">
+        <img src="assets/images/pano_input.jpg" alt="原始全景图">
+        <figcaption>输入：一张室内全景图</figcaption>
+      </figure>
+      <div class="flow__arrow">→</div>
+      <figure class="card">
+        <img src="assets/images/problem_holes.png" alt="换视角后的空洞">
+        <figcaption>床后方无法还原</figcaption>
+      </figure>
+    </div>
+    <p class="lead reveal">单视点全景只有一个观察位置，被遮挡的区域信息缺失，3dgs训练无法还原，会产生空洞和模糊。</p>
+  </div>
+</section>
+
+<!-- ── 2. 解决流程 ──────────────────────────────────────────────────────── -->
+<section class="section section--alt">
+  <div class="container">
+    <p class="eyebrow reveal">02 / 解决方法</p>
+    <h2 class="section__title reveal">三步重建流程</h2>
+
+    <!-- 步骤一 -->
+    <div class="step reveal">
+      <h3 class="step__title"><span class="step__num">1</span>切图 + VGGT</h3>
+      <div class="flow">
+        <figure class="card card--plain">
+          <img src="assets/images/step1_sphere_cuts.png" alt="全景切成多张透视图">
+          <figcaption>全景按方位切成多张透视图，解析相机位姿</figcaption>
+        </figure>
+        <div class="flow__step">
+          <div class="flow__arrow">→</div>
+          <div class="flow__label">VGGT</div>
+          <p class="flow__why">传统点云生成方法依赖多视角；VGGT支持稀疏视角输入前，一步直出点云 + 相机位姿</p>
+        </div>
+        <figure class="card card--plain">
+          <img src="assets/images/step1_pointcloud_iso.png" alt="密集点云">
+          <figcaption>密集点云 + 相机位姿</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 步骤二：循环 -->
+    <div class="step reveal">
+      <h3 class="step__title"><span class="step__num">2</span>循环补充遮挡区</h3>
+      <!-- 箭头 marker 定义（不渲染） -->
+      <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+        <defs>
+          <!-- refX=2: 箭尖从线段末端再伸出12单位，不被线条遮盖 -->
+          <marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14"
+                  refX="2" refY="7" orient="auto">
+            <path d="M0,0 L14,7 L0,14 Z" fill="#6E9BE6"/>
+          </marker>
+        </defs>
+      </svg>
+      <!-- 3×3 网格：角落放弧形箭头，四方位放图 -->
+      <div class="cycle">
+        <!-- 行 1：左上弧(4→1)、图1、右上弧(1→2) -->
+        <div class="cycle__corner">
+          <!-- 4→1: 从下边中点→右边中点，圆心在右下角(90,90)，绕向左上 -->
+          <svg class="corner-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 50 90 A 40 40 0 0 1 90 50"
+                  stroke="#6E9BE6" stroke-width="6" stroke-linecap="round"
+                  marker-end="url(#ah)"/>
+          </svg>
+        </div>
+        <figure class="card cycle__item">
+          <span class="badge">1</span>
+          <img src="assets/images/step2_cloud_two_cams.png" alt="规划新视点">
+          <figcaption>规划新相机位置</figcaption>
+        </figure>
+        <div class="cycle__corner">
+          <!-- 1→2: 从左边中点→下边中点，圆心在左下角(10,90)，绕向右上 -->
+          <svg class="corner-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 10 50 A 40 40 0 0 1 50 90"
+                  stroke="#6E9BE6" stroke-width="6" stroke-linecap="round"
+                  marker-end="url(#ah)"/>
+          </svg>
+        </div>
+        <!-- 行 2：图4、空中心、图2 -->
+        <figure class="card cycle__item">
+          <span class="badge">4</span>
+          <img src="assets/images/step2_cloud_newpoints.png" alt="反投影补点">
+          <figcaption>仿射变换反投影补点</figcaption>
+        </figure>
+        <div></div>
+        <figure class="card cycle__item">
+          <span class="badge">2</span>
+          <img src="assets/images/step2_render_broken.png" alt="渲染破损全景">
+          <figcaption>新视点渲染（破损）</figcaption>
+        </figure>
+        <!-- 行 3：左下弧(3→4)、图3、右下弧(2→3) -->
+        <div class="cycle__corner">
+          <!-- 3→4: 从右边中点→上边中点，圆心在右上角(90,10)，绕向左下 -->
+          <svg class="corner-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 90 50 A 40 40 0 0 1 50 10"
+                  stroke="#6E9BE6" stroke-width="6" stroke-linecap="round"
+                  marker-end="url(#ah)"/>
+          </svg>
+        </div>
+        <figure class="card cycle__item">
+          <span class="badge">3</span>
+          <img src="assets/images/step2_inpainted.png" alt="修复全景">
+          <figcaption>AI修复全景</figcaption>
+        </figure>
+        <div class="cycle__corner">
+          <!-- 2→3: 从上边中点→左边中点，圆心在左上角(10,10)，绕向右下 -->
+          <svg class="corner-svg" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M 50 10 A 40 40 0 0 1 10 50"
+                  stroke="#6E9BE6" stroke-width="6" stroke-linecap="round"
+                  marker-end="url(#ah)"/>
+          </svg>
+        </div>
+      </div>
+      <p class="lead">在点云中选择新视点 → 渲染新视点的全景图 → 通过生图AI修复 → 反投影修补被遮挡部分的点云 → 继续循环。每轮只补一小块，上下文约束强，不偏离真实房间。</p>
+    </div>
+
+    <!-- 步骤三：训练目标 -->
+    <div class="step step--train reveal">
+      <div class="flow__arrow flow__arrow--down">↓</div>
+      <h3 class="step__title step__title--center"><span class="step__num">3</span>3DGS 训练目标</h3>
+      <div class="train-target">
+        <p class="train-target__formula">
+          <span class="accent">L</span> = L1 + (1−SSIM) + L<sub>depth</sub> + L<sub>trans</sub> + L<sub>scale</sub>
+        </p>
+        <ul class="train-target__items">
+          <li><b>光度重建</b>　L1 + D-SSIM，拟合每张切图</li>
+          <li><b>深度监督</b>　通过深度信息约束高斯点的位置不偏离物体表面</li>
+          <li><b>新视角透射率</b>　控制空间中的破洞大小</li>
+          <li><b>尺度正则</b>　抑制过大高斯</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 3. 结果对比 ──────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <p class="eyebrow reveal">03 / 结果</p>
+    <h2 class="section__title reveal">单视点 baseline vs 本项目</h2>
+
+    <!-- 静态图对比 -->
+    <div class="result-block reveal">
+      <h3 class="result-block__title">静态视角对比</h3>
+      <div class="compare">
+        <div class="compare__col">
+          <p class="compare__label">单视点 baseline</p>
+          <figure class="card"><img src="assets/images/result_before_viewA.png" alt="补图前 视角A"></figure>
+          <figure class="card"><img src="assets/images/result_before_viewB.png" alt="补图前 视角B"></figure>
+        </div>
+        <div class="compare__col">
+          <p class="compare__label compare__label--accent">本项目</p>
+          <figure class="card"><img src="assets/images/result_after_viewA.png" alt="补图后 视角A"></figure>
+          <figure class="card"><img src="assets/images/result_after_viewB.png" alt="补图后 视角B"></figure>
+        </div>
+      </div>
+    </div>
+
+    <!-- 视频对比 -->
+    <div class="result-block reveal">
+      <h3 class="result-block__title">漫游视频对比</h3>
+      <div class="compare">
+        <div class="compare__col">
+          <p class="compare__label">单视点 baseline</p>
+          <figure class="card"><video src="assets/videos/before.mp4" autoplay loop muted playsinline></video></figure>
+        </div>
+        <div class="compare__col">
+          <p class="compare__label compare__label--accent">本项目</p>
+          <figure class="card"><video src="assets/videos/after.mp4" autoplay loop muted playsinline></video></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 4. 漫游入口 ──────────────────────────────────────────────────────── -->
+<section class="section section--alt cta">
+  <div class="container reveal">
+    <h2 class="section__title">在浏览器里自由漫游</h2>
+    <p class="lead lead--center">用 WASD 进入两个高斯模型，亲自看遮挡区被补全的效果。</p>
+    <a class="btn" href="viewer.html">进入交互漫游 →</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>Panoramic Indoor 3DGS Reconstruction · Web Demo</p>
+</footer>
+
+<script src="js/landing.js"></script>
+</body>
+</html>

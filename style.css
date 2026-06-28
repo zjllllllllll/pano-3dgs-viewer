@@ -1,0 +1,162 @@
+/* Week 9 漫游页样式 —— 复用落地页设计令牌，视觉与 index.html 统一 */
+
+:root {
+    --bg:        #1a1a1a;
+    --surface:   #212126;
+    --text:      #ECECEE;
+    --text-dim:  #9A9AA4;
+    --accent:    #6E9BE6;
+    --border:    #2C2C33;
+    --ui-bg:     rgba(26, 26, 26, .72);
+    --ease:      cubic-bezier(.22,.61,.36,1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+                 'Microsoft YaHei', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ===== 渲染画布 ===== */
+#canvas-container {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+#canvas-container canvas { display: block; }
+
+/* ===== 按键徽标 ===== */
+kbd {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: .72em;
+    font-weight: 700;
+    line-height: 1.3;
+    opacity: .75;
+    vertical-align: middle;
+}
+
+/* ===== 顶部模型切换 ===== */
+#model-switch {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    background: var(--ui-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+}
+#model-switch button {
+    padding: 9px 20px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .25s var(--ease), color .25s var(--ease);
+}
+#model-switch button:hover:not(:disabled) { color: var(--text); }
+#model-switch button.active {
+    background: var(--accent);
+    color: #10131a;
+}
+#model-switch button:disabled { opacity: .5; cursor: default; }
+
+/* ===== 操作提示浮层 ===== */
+#overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(26, 26, 26, .35);
+    /* 点击穿透到 canvas，由 canvas 触发指针锁定 */
+    pointer-events: none;
+}
+.overlay__box {
+    text-align: center;
+    padding: 30px 44px;
+    background: var(--ui-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+}
+.overlay__title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+.overlay__keys { font-size: .95rem; color: var(--text-dim); }
+.overlay__keys b { color: var(--accent); font-weight: 600; }
+
+/* ===== 状态 / 加载提示 ===== */
+#status {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9;
+    padding: 10px 22px;
+    background: var(--ui-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: .9rem;
+    backdrop-filter: blur(8px);
+}
+#status[hidden] { display: none; }
+
+/* ===== 帧率 ===== */
+#fps {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 10;
+    padding: 6px 12px;
+    background: var(--ui-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-dim);
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(8px);
+}
+
+/* ===== 返回按钮 ===== */
+#back {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 10;
+    padding: 8px 16px;
+    background: var(--ui-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-dim);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: color .25s var(--ease);
+}
+#back:hover { color: var(--text); }
