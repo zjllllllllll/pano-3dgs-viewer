@@ -13,7 +13,7 @@ import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
 // 大模型托管在 HuggingFace（resolve 直链带 CORS，可跨域加载）。
 // 部署后（非 localhost）走 HF 直链；本地开发用 assets/models 下的本地文件。
 // ⚠️ 上传到 HF 后，把 __HF_USER__ 换成你的 HF 用户名（上传脚本会打印最终 URL）。
-const HF_BASE = 'https://huggingface.co/__HF_USER__/pano-3dgs-viewer-models/resolve/main';
+const HF_BASE = 'https://huggingface.co/zjllllllllll/pano-3dgs-viewer-models/resolve/main';
 const IS_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const MODELS = {
     before: IS_LOCAL ? 'assets/models/before.ply' : `${HF_BASE}/before.ply`,
