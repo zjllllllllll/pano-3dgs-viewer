@@ -167,6 +167,20 @@ async function loadModel(key) {
     setButtonsDisabled(false);
 
     if (!started) { started = true; animate(); }
+
+    warmOtherModel(); // 当前模型就绪后，后台预热另一个模型（直接进 viewer 的人首次切换也不卡）
+}
+
+// 后台预取「非当前」模型，只暖浏览器缓存、不解析（直接进 viewer 未经落地页预取时的兜底）
+let warmed = false;
+function warmOtherModel() {
+    if (warmed) return;
+    warmed = true;
+    const otherUrl = current === 'after' ? MODELS.before : MODELS.after;
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = otherUrl;
+    document.head.appendChild(link);
 }
 
 buttons.forEach((b) => b.addEventListener('click', () => loadModel(b.dataset.model)));
