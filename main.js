@@ -28,6 +28,7 @@ const START_PITCH = 0;
 const MOVE_SPEED  = 2.0;                              // 米/秒
 const LOOK_SENS   = 0.0022;                           // 鼠标灵敏度（弧度/像素）
 const PITCH_LIMIT = THREE.MathUtils.degToRad(89);     // 俯仰角夹紧，防止翻转
+const MAX_LOOK_DELTA = 100;                           // 单次鼠标位移上限，过滤指针锁定偶发尖刺(Chromium/Win bug)
 
 // ========================= three 环境 =========================
 const container = document.getElementById('canvas-container');
@@ -107,7 +108,9 @@ function updateMovement(dt) {
 const overlay = document.getElementById('overlay');
 const canvas = renderer.domElement;
 canvas.addEventListener('click', () => {
-    canvas.requestPointerLock();
+    // unadjustedMovement: 取原始鼠标输入、绕过系统指针加速，从源头减少尖刺；不支持则回退普通锁定
+    const p = canvas.requestPointerLock({ unadjustedMovement: true });
+    if (p && typeof p.catch === 'function') p.catch(() => canvas.requestPointerLock());
 });
 let hasLocked = false;
 document.addEventListener('pointerlockchange', () => {
@@ -122,8 +125,11 @@ document.addEventListener('pointerlockchange', () => {
 });
 document.addEventListener('mousemove', (e) => {
     if (document.pointerLockElement !== canvas) return;
-    yaw   += e.movementX * LOOK_SENS;
-    pitch -= e.movementY * LOOK_SENS;
+    // 限幅：指针锁定偶发会上报异常大的 movement（尖刺），夹到 ±MAX_LOOK_DELTA 防止视角被猛甩
+    const mx = Math.max(-MAX_LOOK_DELTA, Math.min(MAX_LOOK_DELTA, e.movementX));
+    const my = Math.max(-MAX_LOOK_DELTA, Math.min(MAX_LOOK_DELTA, e.movementY));
+    yaw   += mx * LOOK_SENS;
+    pitch -= my * LOOK_SENS;
     pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch));
 });
 
